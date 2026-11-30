@@ -1,14 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import ffmpegPath from 'ffmpeg-static';
+import { launchBrowser } from './browserHelper.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const require = createRequire('C:\\Users\\Bayup\\.gemini\\antigravity\\scratch\\takt-promo\\package.json');
-const { chromium } = require('playwright-core');
-const ffmpegPath = require('ffmpeg-static');
 
 const HTML = path.join(ROOT, 'intro-preview.html');
 const OUT_WAV = path.join(__dirname, 'intro-sfx.wav');
@@ -110,11 +108,7 @@ function generateIntroWav(wavPath) {
 async function main() {
   generateIntroWav(OUT_WAV);
 
-  const browser = await chromium.launch({
-    executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    headless: true,
-    args: ['--no-sandbox', '--disable-gpu-sandbox', '--headless=new'],
-  });
+  const browser = await launchBrowser();
   const page = await browser.newPage({ viewport: { width: W, height: H } });
   await page.goto(pathToFileURL(HTML).href, { waitUntil: 'load' });
   await page.evaluate(({ w, h }) => window.enableRenderMode(w, h), { w: W, h: H });

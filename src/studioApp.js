@@ -1,6 +1,13 @@
 import './styles/main.css';
 import { initTheme } from './shared/ui.js';
 import {
+  createMicRecorder,
+  downloadBlob,
+  drawWaveformCanvas,
+  getAudioCtx,
+  initTabSwitcher,
+} from './studio/studioShared.js';
+import {
   AUDIO_PRESETS,
   analyzeReferenceVoice,
   createDemoNoisyVoiceBuffer,
@@ -16,17 +23,6 @@ import {
   generateDemoVideo,
   renderCompositedFrame,
 } from './studio/videoEditor.js';
-
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
 
 // ============================================================================
 // 0. CURTAIN TRANSITION, THEME & MODE SWITCHER
@@ -47,41 +43,7 @@ document.querySelectorAll('[data-route]').forEach((link) => {
   });
 });
 
-let audioCtx = null;
-function getAudioCtx() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
-  return audioCtx;
-}
-
-const VALID_TABS = ['clean', 'voice', 'editor'];
-const modeButtons = Array.from(document.querySelectorAll('[data-tab]'));
-const modePanels = Array.from(document.querySelectorAll('[data-panel]'));
-
-function activateMode(id, updateHash = true) {
-  const target = VALID_TABS.includes(id) ? id : 'clean';
-  modeButtons.forEach((b) => {
-    const act = b.dataset.tab === target;
-    b.classList.toggle('is-active', act);
-    b.setAttribute('aria-selected', String(act));
-  });
-  modePanels.forEach((p) => {
-    const act = p.dataset.panel === target;
-    p.classList.toggle('is-active', act);
-    p.hidden = !act;
-  });
-  if (updateHash && window.location.hash !== `#${target}`) {
-    history.replaceState(null, '', `#${target}`);
-  }
-}
-
-modeButtons.forEach((b) => b.addEventListener('click', () => activateMode(b.dataset.tab)));
-window.addEventListener('hashchange', () => {
-  const h = window.location.hash.replace('#', '');
-  if (VALID_TABS.includes(h)) activateMode(h, false);
-});
-const initHash = window.location.hash.replace('#', '');
-activateMode(VALID_TABS.includes(initHash) ? initHash : 'clean', false);
+initTabSwitcher({ validTabs: ['clean', 'voice', 'editor'], defaultTab: 'clean', syncHash: true });
 
 // ============================================================================
 // 1. MODULE 01: VOICE CLEAN (LOCAL ZERO-UPLOAD AUDIO STUDIO)
@@ -93,10 +55,8 @@ let playSrc = null;
 let playStartAt = 0;
 let playOffset = 0;
 let playRaf = 0;
-let micRec = null;
 
 const wfCanvas = document.getElementById('waveform-canvas');
-const wfCtx = wfCanvas?.getContext('2d');
 const cleanStatus = document.getElementById('clean-status');
 const cleanFilename = document.getElementById('clean-filename');
 const cleanDb = document.getElementById('clean-db');
@@ -144,44 +104,8 @@ function getDspConfig() {
 }
 
 function drawWaveform(progress = 0) {
-  if (!wfCtx || !wfCanvas) return;
   const buf = useProcessed ? procAudio : rawAudio;
-  const w = wfCanvas.width;
-  const h = wfCanvas.height;
-  wfCtx.clearRect(0, 0, w, h);
-
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const mainCol = isDark ? '#c6f432' : '#c82333';
-  const origCol = isDark ? 'rgba(237,235,227,0.5)' : 'rgba(13,13,13,0.42)';
-
-  wfCtx.strokeStyle = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
-  wfCtx.beginPath();
-  wfCtx.moveTo(0, h / 2);
-  wfCtx.lineTo(w, h / 2);
-  wfCtx.stroke();
-
-  if (!buf) return;
-  const data = buf.getChannelData(0);
-  const bars = 140;
-  const step = Math.max(1, Math.floor(data.length / bars));
-  const bw = w / bars;
-
-  wfCtx.fillStyle = useProcessed ? mainCol : origCol;
-  for (let i = 0; i < bars; i++) {
-    let max = 0;
-    const start = i * step;
-    for (let j = 0; j < step; j++) {
-      const a = Math.abs(data[start + j] || 0);
-      if (a > max) max = a;
-    }
-    const bh = Math.max(3, max * (h * 0.86));
-    wfCtx.fillRect(i * bw + 1, (h - bh) / 2, Math.max(2, bw - 2.5), bh);
-  }
-
-  // Seek playhead
-  const px = Math.max(0, Math.min(w, progress * w));
-  wfCtx.fillStyle = isDark ? '#ffffff' : '#0d0d0d';
-  wfCtx.fillRect(px, 0, 2, h);
+  drawWaveformCanvas(wfCanvas, buf, { useProcessed, progress, bars: 140 });
 }
 
 async function rebuildAudioDsp() {
@@ -297,37 +221,26 @@ document.getElementById('clean-demo-btn')?.addEventListener('click', async () =>
   await rebuildAudioDsp();
 });
 
-cleanRecBtn?.addEventListener('click', async () => {
-  if (micRec && micRec.state === 'recording') {
-    micRec.stop();
-    cleanRecBtn.textContent = 'RECORD MIC';
-    cleanRecBtn.classList.remove('is-active');
-    return;
-  }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const chunks = [];
-    const rec = new MediaRecorder(stream);
-    rec.ondataavailable = (ev) => {
-      if (ev.data.size) chunks.push(ev.data);
-    };
-    rec.onstop = async () => {
-      stream.getTracks().forEach((t) => t.stop());
-      const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
-      cleanFilename.textContent = 'mic-recording.wav';
-      playOffset = 0;
-      rawAudio = await getAudioCtx().decodeAudioData(await blob.arrayBuffer());
-      await rebuildAudioDsp();
-    };
-    rec.start();
-    micRec = rec;
+const cleanMicController = createMicRecorder({
+  onStart: () => {
     cleanRecBtn.textContent = 'STOP REC';
     cleanRecBtn.classList.add('is-active');
     cleanStatus.textContent = 'RECORDING MIC...';
-  } catch {
+  },
+  onStop: async (blob) => {
+    cleanRecBtn.textContent = 'RECORD MIC';
+    cleanRecBtn.classList.remove('is-active');
+    cleanFilename.textContent = 'mic-recording.wav';
+    playOffset = 0;
+    rawAudio = await getAudioCtx().decodeAudioData(await blob.arrayBuffer());
+    await rebuildAudioDsp();
+  },
+  onError: () => {
     cleanStatus.textContent = 'IZIN MIKROFON DITOLAK';
-  }
+  },
 });
+
+cleanRecBtn?.addEventListener('click', () => cleanMicController.toggle());
 
 Object.values(dspInputs).forEach((el) => {
   el?.addEventListener('input', () => syncDspLabels());

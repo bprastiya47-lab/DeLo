@@ -1,14 +1,12 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { launchBrowser } from './browserHelper.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
-const require = createRequire('C:\\Users\\Bayup\\.gemini\\antigravity\\scratch\\takt-promo\\package.json');
-const { chromium } = require('playwright-core');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -44,11 +42,7 @@ async function main() {
   const errors = [];
   const notFound = [];
 
-  const browser = await chromium.launch({
-    executablePath: 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    headless: true,
-    args: ['--no-sandbox', '--disable-gpu-sandbox', '--headless=new', '--enable-webgl', '--ignore-gpu-blocklist'],
-  });
+  const browser = await launchBrowser(['--enable-webgl', '--ignore-gpu-blocklist']);
 
   // =========================================================================
   // 1. DESKTOP 1440x900 — INTRO v2 -> SERENE LANDING (/) -> PRO STUDIO (/studio/)
