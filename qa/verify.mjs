@@ -114,16 +114,15 @@ async function main() {
   await page.waitForTimeout(250);
   await page.click('#video-demo-btn');
   await page.waitForFunction(() => !document.getElementById('ed-play-btn').disabled, null, { timeout: 12000 });
-  await page.click('[data-theme-id="a24"]');
+  await page.click('[data-preset-id="sinematik-tenang"]');
   await page.click('#tl-split-btn');
-  await page.click('[data-insp="overlays"]');
-  await page.click('#add-overlay-btn');
 
   const editorCheck = await page.evaluate(() => ({
-    themesCount: document.querySelectorAll('.theme-pill').length,
-    overlaysCount: document.querySelectorAll('.ov-card').length,
+    presetsCount: document.querySelectorAll('.preset-grid-5 .theme-pill').length,
+    mp4: !document.getElementById('ed-export-mp4').disabled,
     webm: !document.getElementById('ed-export-webm').disabled,
     edl: !document.getElementById('ed-export-edl').disabled,
+    srt: !document.getElementById('ed-export-srt').disabled,
     json: !document.getElementById('ed-export-json').disabled,
   }));
 
@@ -184,7 +183,8 @@ async function main() {
     !landingAudit.silkCanvasActive ||
     landingAudit.clutterInputs !== 0 ||
     !cleanCheck.wav ||
-    editorCheck.themesCount !== 10 ||
+    editorCheck.presetsCount !== 5 ||
+    !editorCheck.mp4 ||
     !editorCheck.webm ||
     mobileAudit.overflowX ||
     mobileAudit.topbarOverlap ||

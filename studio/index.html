@@ -295,136 +295,137 @@
       </section>
 
       <!-- ==================================================================
-           MODULE 03: VIDEO EDITOR (AUTO-EDIT + FULL MANUAL TIMELINE EDITOR)
+           MODULE 03: AUTO VIDEO EDITOR KELAS PRODUKSI
            ================================================================== -->
       <section class="studio-module" id="panel-editor" data-panel="editor" role="tabpanel" hidden>
         <div class="editor-shell">
-          <!-- Top: Monitor + Right Inspector -->
           <div class="editor-top-grid">
-            <!-- Monitor & Transport -->
+            <!-- Left: Monitor, One-Button Auto Edit & Raw|Hasil Split -->
             <div class="studio-card editor-monitor-card">
               <div class="wb-bar">
-                <label class="btn-solid btn-compact" for="video-file-input">
-                  DROP VIDEO
+                <label class="btn-outline btn-compact" for="video-file-input">
+                  UNGGAH VIDEO
                   <input id="video-file-input" type="file" accept="video/*" hidden />
                 </label>
                 <button type="button" class="btn-outline btn-compact" id="video-demo-btn">LOAD DEMO VIDEO</button>
-                <button type="button" class="btn-outline btn-compact" id="auto-cut-btn" disabled>AUTO-CUT DEAD AIR</button>
+                <button type="button" class="btn-solid btn-compact" id="auto-edit-btn" disabled>AUTO EDIT</button>
 
-                <div class="aspect-pills" role="group" aria-label="Aspect Ratio">
-                  <button type="button" class="aspect-btn is-active" data-aspect="16:9">16:9</button>
-                  <button type="button" class="aspect-btn" data-aspect="9:16">9:16</button>
+                <div class="aspect-pills" role="group" aria-label="Rasio Aspek">
+                  <button type="button" class="aspect-btn is-active" data-aspect="9:16">9:16</button>
                   <button type="button" class="aspect-btn" data-aspect="1:1">1:1</button>
-                  <button type="button" class="aspect-btn" data-aspect="4:5">4:5</button>
+                  <button type="button" class="aspect-btn" data-aspect="16:9">16:9</button>
                 </div>
               </div>
 
-              <div class="video-stage editor-canvas-stage" id="video-stage" data-aspect="16:9">
+              <!-- Single Primary Slider: Ketat <-> Santai -->
+              <div class="tightness-bar">
+                <label for="ed-tightness" class="mini-label">RITME: KETAT ↔ SANTAI</label>
+                <input type="range" id="ed-tightness" min="0" max="1" step="0.05" value="0.35" aria-label="Slider ritme ketat ke santai" />
+                <span class="dsp-readout" id="ed-tightness-val">SEIMBANG</span>
+              </div>
+
+              <div class="video-stage editor-canvas-stage" id="video-stage" data-aspect="9:16">
                 <video id="autocut-video" class="sr-video" preload="auto" playsinline crossorigin="anonymous"></video>
-                <canvas id="editor-compositor" width="960" height="540"></canvas>
+                <canvas id="editor-compositor" width="540" height="960"></canvas>
                 <div class="video-placeholder" id="video-placeholder">
-                  <span>DROP .MP4 / .WEBM VIDEO ATAU KLIK "LOAD DEMO VIDEO"</span>
+                  <span>UNGGAH VIDEO .MP4 / .WEBM ATAU KLIK "LOAD DEMO VIDEO"</span>
                 </div>
               </div>
+
+              <div class="lufs-bar" aria-label="Progres ekspor video"><i id="ed-export-progress"></i></div>
 
               <div class="transport-bar">
-                <button type="button" class="btn-solid btn-compact" id="ed-play-btn" disabled>SMART PLAY</button>
-                <span class="timecode-readout" id="ed-timecode">00:00:00:00 / 00:00:00:00</span>
-                <div class="transport-exports">
-                  <button type="button" class="btn-outline btn-compact" id="ed-export-webm" disabled>EXPORT .WEBM ↓</button>
-                  <button type="button" class="btn-outline btn-compact" id="ed-export-edl" disabled>.EDL ↓</button>
-                  <button type="button" class="btn-outline btn-compact" id="ed-export-json" disabled>.JSON ↓</button>
+                <div class="tl-tools-left">
+                  <button type="button" class="btn-solid btn-compact" id="ed-play-btn" disabled>SMART PLAY</button>
+                  <button type="button" class="btn-outline btn-compact" id="ed-split-compare-btn" aria-pressed="false">RAW | HASIL</button>
+                  <button type="button" class="btn-outline btn-compact" id="ed-safezone-btn">ZONA AMAN</button>
+                  <button type="button" class="btn-outline btn-compact" id="ed-next-decision-btn" disabled>KEPUTUSAN BERIKUTNYA →</button>
                 </div>
+                <span class="timecode-readout" id="ed-timecode">00:00:00:00 / 00:00:00:00</span>
               </div>
-              <p class="editor-status-line" id="ed-status">Muat video atau klik LOAD DEMO VIDEO untuk memulai editing lokal.</p>
+
+              <div class="transport-exports">
+                <button type="button" class="btn-solid btn-compact" id="ed-export-mp4" disabled>EXPORT .MP4 (1080P) ↓</button>
+                <button type="button" class="btn-outline btn-compact" id="ed-export-webm" disabled>.WEBM ↓</button>
+                <button type="button" class="btn-outline btn-compact" id="ed-export-edl" disabled>.EDL ↓</button>
+                <button type="button" class="btn-outline btn-compact" id="ed-export-srt" disabled>.SRT ↓</button>
+                <button type="button" class="btn-outline btn-compact" id="ed-export-json" disabled>.JSON ↓</button>
+              </div>
+              <p class="editor-status-line" id="ed-status">Muat video atau klik LOAD DEMO VIDEO lalu tekan AUTO EDIT.</p>
             </div>
 
-            <!-- Right Inspector (Tabs: Themes / Grade / Text / Audio) -->
+            <!-- Right: 5 Presets + Decision Timeline + Collapsible Advanced Panels -->
             <div class="studio-card editor-inspector">
-              <nav class="insp-tabs" role="tablist">
-                <button type="button" class="insp-tab is-active" data-insp="themes">10 THEMES</button>
-                <button type="button" class="insp-tab" data-insp="grade">COLOR &amp; FILM</button>
-                <button type="button" class="insp-tab" data-insp="overlays">TEXT / CH</button>
-                <button type="button" class="insp-tab" data-insp="audio">AUDIO &amp; AUTO</button>
-              </nav>
+              <p class="eyebrow">GAYA PRODUKSI (5 PRESET TERUKUR)</p>
+              <div class="preset-grid-5" id="preset-grid-5"></div>
 
-              <!-- Inspector 1: 10 Anti-Slop Themes -->
-              <div class="insp-pane is-active" data-insp-pane="themes">
-                <div class="theme-grid-10" id="theme-grid-10"></div>
+              <p class="eyebrow">TIMELINE KEPUTUSAN OTOMATIS (DAPAT DIUBAH / DIPULIHKAN)</p>
+              <div class="overlay-list" id="decision-list">
+                <span class="chapter-empty">Keputusan otomatis beserta alasannya muncul setelah Auto Edit dijalankan.</span>
               </div>
 
-              <!-- Inspector 2: Manual Color & Film Grade -->
-              <div class="insp-pane" data-insp-pane="grade" hidden>
+              <details class="adv-panel">
+                <summary>PARAMETER LANJUTAN: REFRAMING, ROTASI, B-ROLL &amp; BGM</summary>
                 <div class="grade-list">
-                  <div class="dsp-row"><label class="dsp-check">EXPOSURE</label><span class="dsp-readout" id="g-exp-v">100%</span><input type="range" id="g-exp" min="60" max="140" value="100" /></div>
-                  <div class="dsp-row"><label class="dsp-check">CONTRAST</label><span class="dsp-readout" id="g-con-v">110%</span><input type="range" id="g-con" min="60" max="160" value="110" /></div>
-                  <div class="dsp-row"><label class="dsp-check">SATURATION</label><span class="dsp-readout" id="g-sat-v">96%</span><input type="range" id="g-sat" min="0" max="180" value="96" /></div>
-                  <div class="dsp-row"><label class="dsp-check">TEMPERATURE</label><span class="dsp-readout" id="g-tmp-v">0</span><input type="range" id="g-tmp" min="-30" max="30" value="0" /></div>
-                  <div class="dsp-row"><label class="dsp-check">FILM GRAIN</label><span class="dsp-readout" id="g-grn-v">10%</span><input type="range" id="g-grn" min="0" max="100" value="10" /></div>
-                  <div class="dsp-row"><label class="dsp-check">HALATION BLOOM</label><span class="dsp-readout" id="g-hal-v">0%</span><input type="range" id="g-hal" min="0" max="100" value="0" /></div>
-                  <div class="dsp-row"><label class="dsp-check">VIGNETTE</label><span class="dsp-readout" id="g-vig-v">38%</span><input type="range" id="g-vig" min="0" max="100" value="38" /></div>
-                  <div class="dsp-row"><label class="dsp-check">ZOOM / FRAMING</label><span class="dsp-readout" id="g-zom-v">1.00x</span><input type="range" id="g-zom" min="1" max="1.5" step="0.02" value="1" /></div>
-                </div>
-              </div>
-
-              <!-- Inspector 3: Manual Text & Chapter Overlays -->
-              <div class="insp-pane" data-insp-pane="overlays" hidden>
-                <div class="wb-bar">
-                  <button type="button" class="btn-solid btn-compact" id="add-overlay-btn">+ ADD TEXT OVERLAY</button>
-                </div>
-                <div class="overlay-list" id="overlay-list">
-                  <span class="chapter-empty">Overlay teks &amp; chapter otomatis muncul setelah video dimuat.</span>
-                </div>
-              </div>
-
-              <!-- Inspector 4: Audio Mixer & Auto-Edit Pipeline -->
-              <div class="insp-pane" data-insp-pane="audio" hidden>
-                <div class="grade-list">
-                  <label class="dsp-toggle">
-                    <input type="checkbox" id="ed-audio-polish" checked />
-                    <span class="dsp-k">AUTO -14 LUFS + DE-NOISE</span>
-                    <span class="dsp-v">Terapkan DSP DeLo ke audio video</span>
-                  </label>
-                  <div class="dsp-row"><label class="dsp-check">VIDEO VOLUME</label><span class="dsp-readout" id="mix-vid-v">100%</span><input type="range" id="mix-vid" min="0" max="150" value="100" /></div>
-                  <div class="dsp-row"><label class="dsp-check">SILENCE THRESHOLD</label><span class="dsp-readout" id="ed-thresh-v">-33 dB</span><input type="range" id="ed-thresh" min="-45" max="-22" value="-33" /></div>
-                  <div class="dsp-row"><label class="dsp-check">BREATHING PAD</label><span class="dsp-readout" id="ed-pad-v">180ms</span><input type="range" id="ed-pad" min="60" max="320" step="20" value="180" /></div>
-                  <div class="dsp-row"><label class="dsp-check">J-CUT / L-CUT OVERLAP</label><span class="dsp-readout" id="ed-jl-v">120ms</span><input type="range" id="ed-jl" min="0" max="300" step="15" value="120" /></div>
-
+                  <div class="field">
+                    <label for="ed-reframe-mode">MODE REFRAMING HORIZONTAL → 9:16</label>
+                    <select id="ed-reframe-mode">
+                      <option value="smart-face" selected>Ikuti Wajah / Subjek (Sepertiga Atas)</option>
+                      <option value="blur-bg">Latar Blur Sinematik</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="ed-rotation">KOREKSI ROTASI METADATA</label>
+                    <select id="ed-rotation">
+                      <option value="0" selected>0° (Normal)</option>
+                      <option value="90">90° Searah Jarum Jam</option>
+                      <option value="180">180°</option>
+                      <option value="270">270° (90° Berlawanan)</option>
+                    </select>
+                  </div>
+                  <div class="bgm-box">
+                    <label class="btn-outline btn-compact" for="broll-file-input">
+                      UNGGAH MEDIA B-ROLL (COCOK TAG / NAMA BERKAS)
+                      <input id="broll-file-input" type="file" accept="image/*" multiple hidden />
+                    </label>
+                    <div class="preset-row" id="broll-list"><span class="chapter-empty">Belum ada media B-roll.</span></div>
+                  </div>
                   <div class="bgm-box">
                     <label class="btn-outline btn-compact" for="bgm-file-input">
-                      DROP BGM AUDIO (OPSIONAL)
+                      UNGGAH MUSIK LATAR BGM (AUTO-DUCKING 8–12 DB)
                       <input id="bgm-file-input" type="file" accept="audio/*" hidden />
                     </label>
                     <span class="mini-label" id="bgm-filename">Belum ada BGM</span>
-                    <div class="dsp-row"><label class="dsp-check">BGM VOLUME</label><span class="dsp-readout" id="mix-bgm-v">25%</span><input type="range" id="mix-bgm" min="0" max="100" value="25" /></div>
-                    <label class="dsp-check"><input type="checkbox" id="mix-duck" checked /> AUTO-DUCKING SAAT BICARA</label>
+                    <div class="dsp-row"><label class="dsp-check" for="mix-bgm">VOLUME BGM</label><span class="dsp-readout" id="mix-bgm-v">22%</span><input type="range" id="mix-bgm" min="0" max="100" value="22" /></div>
                   </div>
                 </div>
-              </div>
+              </details>
+
+              <details class="adv-panel">
+                <summary>PARAMETER LANJUTAN: WARNA, GRAIN, HALATION &amp; VINYET</summary>
+                <div class="grade-list">
+                  <div class="dsp-row"><label class="dsp-check" for="g-exp">EXPOSURE</label><span class="dsp-readout" id="g-exp-v">100%</span><input type="range" id="g-exp" min="60" max="140" value="100" /></div>
+                  <div class="dsp-row"><label class="dsp-check" for="g-con">CONTRAST</label><span class="dsp-readout" id="g-con-v">108%</span><input type="range" id="g-con" min="60" max="160" value="108" /></div>
+                  <div class="dsp-row"><label class="dsp-check" for="g-sat">SATURATION</label><span class="dsp-readout" id="g-sat-v">104%</span><input type="range" id="g-sat" min="0" max="180" value="104" /></div>
+                  <div class="dsp-row"><label class="dsp-check" for="g-tmp">TEMPERATURE</label><span class="dsp-readout" id="g-tmp-v">4</span><input type="range" id="g-tmp" min="-30" max="30" value="4" /></div>
+                  <div class="dsp-row"><label class="dsp-check" for="g-grn">FILM GRAIN</label><span class="dsp-readout" id="g-grn-v">8%</span><input type="range" id="g-grn" min="0" max="100" value="8" /></div>
+                  <div class="dsp-row"><label class="dsp-check" for="g-hal">BLOOM / HALATION</label><span class="dsp-readout" id="g-hal-v">0%</span><input type="range" id="g-hal" min="0" max="100" value="0" /></div>
+                  <div class="dsp-row"><label class="dsp-check" for="g-vig">VIGNETTE</label><span class="dsp-readout" id="g-vig-v">22%</span><input type="range" id="g-vig" min="0" max="100" value="22" /></div>
+                </div>
+              </details>
             </div>
           </div>
 
-          <!-- Bottom: Multi-Track Manual Timeline Editor -->
+          <!-- Bottom: Multi-Track Timeline with Undo/Redo & Decision Markers -->
           <div class="studio-card timeline-dock">
             <div class="timeline-toolbar">
               <div class="tl-tools-left">
                 <button type="button" class="btn-outline btn-compact" id="tl-split-btn" disabled>SPLIT (S)</button>
-                <button type="button" class="btn-outline btn-compact" id="tl-trim-in-btn" disabled>TRIM IN +0.1S</button>
-                <button type="button" class="btn-outline btn-compact" id="tl-trim-out-btn" disabled>TRIM OUT -0.1S</button>
-                <button type="button" class="btn-outline btn-compact" id="tl-del-btn" disabled>DELETE / RESTORE (DEL)</button>
+                <button type="button" class="btn-outline btn-compact" id="tl-del-btn" disabled>HAPUS / PULIHKAN (DEL)</button>
                 <button type="button" class="btn-outline btn-compact" id="tl-undo-btn" disabled>UNDO (CTRL+Z)</button>
+                <button type="button" class="btn-outline btn-compact" id="tl-redo-btn" disabled>REDO (CTRL+Y)</button>
               </div>
               <div class="tl-tools-right">
-                <label class="tl-inline-field">SPEED
-                  <select id="tl-speed-select" disabled>
-                    <option value="0.5">0.5x</option>
-                    <option value="0.75">0.75x</option>
-                    <option value="1" selected>1.0x</option>
-                    <option value="1.25">1.25x</option>
-                    <option value="1.5">1.5x</option>
-                    <option value="2">2.0x</option>
-                  </select>
-                </label>
                 <label class="tl-inline-field">ZOOM
                   <input type="range" id="tl-zoom" min="1" max="4" step="0.25" value="1" />
                 </label>

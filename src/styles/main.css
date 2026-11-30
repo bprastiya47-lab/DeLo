@@ -2239,3 +2239,64 @@ html[data-theme='dark'] .seg-diff { color: #ff7b86; }
   gap: 0.45rem;
   margin-top: 0.2rem;
 }
+
+/* Module 03 Production Auto-Editor */
+.tightness-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--hairline);
+  background: rgba(128, 128, 128, 0.04);
+}
+.tightness-bar input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.preset-grid-5 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+}
+.preset-grid-5 .theme-pill {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.preset-grid-5 .theme-pill strong {
+  font-size: 0.76rem;
+  letter-spacing: 0.03em;
+}
+.preset-grid-5 .theme-pill small {
+  font-size: 0.64rem;
+  opacity: 0.75;
+}
+.dec-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--accent);
+}
+.dec-card.is-muted {
+  opacity: 0.5;
+  border-left-color: var(--hairline);
+}
+.dec-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.dec-reason {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+.dec-card-actions {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
