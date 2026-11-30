@@ -9,11 +9,11 @@ import {
 } from './studio/studioShared.js';
 import {
   AUDIO_PRESETS,
-  analyzeReferenceVoice,
   createDemoNoisyVoiceBuffer,
   encodeWavPCM16,
   renderProcessedAudio,
 } from './studio/audioEngine.js';
+import { initPersonaModule } from './studio/personaController.js';
 import {
   ANTI_SLOP_THEMES,
   ASPECT_DIMS,
@@ -43,7 +43,7 @@ document.querySelectorAll('[data-route]').forEach((link) => {
   });
 });
 
-initTabSwitcher({ validTabs: ['clean', 'voice', 'editor'], defaultTab: 'clean', syncHash: true });
+const studioTabs = initTabSwitcher({ validTabs: ['clean', 'voice', 'editor'], defaultTab: 'clean', syncHash: true });
 
 // ============================================================================
 // 1. MODULE 01: VOICE CLEAN (LOCAL ZERO-UPLOAD AUDIO STUDIO)
@@ -292,144 +292,19 @@ cleanExportBtn?.addEventListener('click', () => {
 drawWaveform(0);
 
 // ============================================================================
-// 2. MODULE 02: VOICE 85% (SAFE VOICE PERSONA STUDIO)
+// 2. MODULE 02: AUDIO PERSONA (NORMALISASI ID + VERIFIKASI ASR + HANDOFF)
 // ============================================================================
-let refProfile = { rawHz: 175, safeHz: 175, brightnessPct: 48, pitchRatio: 1.0, source: 'Default Studio Anchor' };
-let voiceStyle = 'narrator';
-let voiceRec = null;
+let importedPersonaTranscript = null;
 
-const voiceRefInfo = document.getElementById('voice-ref-info');
-const voiceScript = document.getElementById('voice-script');
-const voiceStats = document.getElementById('voice-script-stats');
-const voiceRate = document.getElementById('voice-rate');
-const voicePitch = document.getElementById('voice-pitch');
-const voicePause = document.getElementById('voice-pause');
-const voiceStatus = document.getElementById('voice-status');
-const voiceRecBtn = document.getElementById('voice-record-btn');
-
-function updateScriptStats() {
-  const txt = voiceScript?.value?.trim() || '';
-  const words = txt ? txt.split(/\s+/).length : 0;
-  const estSec = Math.round((words / 2.4) / Number(voiceRate?.value || 1));
-  if (voiceStats) voiceStats.textContent = `${txt.length} chars · ~${estSec}s`;
-}
-updateScriptStats();
-voiceScript?.addEventListener('input', updateScriptStats);
-
-voiceRate?.addEventListener('input', () => {
-  document.getElementById('voice-rate-val').textContent = `${Number(voiceRate.value).toFixed(2)}x`;
-  updateScriptStats();
-});
-voicePitch?.addEventListener('input', () => {
-  const v = Number(voicePitch.value);
-  document.getElementById('voice-pitch-val').textContent = v > 0 ? `+${v}%` : `${v}%`;
-});
-voicePause?.addEventListener('input', () => {
-  document.getElementById('voice-pause-val').textContent = `${voicePause.value}ms`;
-});
-
-const VOICE_STYLE_MAP = {
-  narrator: { rate: 0.96, pitch: 0 },
-  documentary: { rate: 0.92, pitch: -4 },
-  conversational: { rate: 1.06, pitch: 4 },
-  calm: { rate: 0.86, pitch: -6 },
-};
-
-document.querySelectorAll('[data-voice-style]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    voiceStyle = btn.dataset.voiceStyle;
-    document.querySelectorAll('[data-voice-style]').forEach((b) => b.classList.remove('is-active'));
-    btn.classList.add('is-active');
-    const st = VOICE_STYLE_MAP[voiceStyle];
+initPersonaModule({
+  onSendToVideoEditor: (payload) => {
+    importedPersonaTranscript = payload;
+    studioTabs.activate('editor');
+    const st = document.getElementById('ed-status');
     if (st) {
-      voiceRate.value = st.rate;
-      voicePitch.value = st.pitch;
-      document.getElementById('voice-rate-val').textContent = `${st.rate.toFixed(2)}x`;
-      document.getElementById('voice-pitch-val').textContent = st.pitch > 0 ? `+${st.pitch}%` : `${st.pitch}%`;
-      updateScriptStats();
+      st.textContent = `Transkrip Audio Persona diterima (${payload.words.length} kata berwaktu). Muat video lalu klik AUTO EDIT.`;
     }
-  });
-});
-
-async function applyRefBuffer(buf, name) {
-  refProfile = { ...analyzeReferenceVoice(buf), source: name };
-  voiceRefInfo.innerHTML = `Referensi: <strong>${name}</strong> · Pitch Asal ${refProfile.rawHz} Hz → <strong>85% Safe Blend: ${refProfile.safeHz} Hz</strong> · Brightness: <strong>${refProfile.brightnessPct}%</strong>`;
-}
-
-document.getElementById('voice-ref-input')?.addEventListener('change', async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  const buf = await getAudioCtx().decodeAudioData(await file.arrayBuffer());
-  await applyRefBuffer(buf, file.name);
-});
-
-voiceRecBtn?.addEventListener('click', async () => {
-  if (voiceRec && voiceRec.state === 'recording') {
-    voiceRec.stop();
-    voiceRecBtn.textContent = 'RECORD REFERENCE (3–15S)';
-    voiceRecBtn.classList.remove('is-active');
-    return;
-  }
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const chunks = [];
-    const rec = new MediaRecorder(stream);
-    rec.ondataavailable = (ev) => {
-      if (ev.data.size) chunks.push(ev.data);
-    };
-    rec.onstop = async () => {
-      stream.getTracks().forEach((t) => t.stop());
-      const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
-      const buf = await getAudioCtx().decodeAudioData(await blob.arrayBuffer());
-      await applyRefBuffer(buf, 'mic-reference.wav');
-      voiceStatus.textContent = 'ANALYZED · DELO-SAFE-85';
-    };
-    rec.start();
-    voiceRec = rec;
-    voiceRecBtn.textContent = 'STOP REC';
-    voiceRecBtn.classList.add('is-active');
-    voiceStatus.textContent = 'RECORDING REFERENCE...';
-  } catch {
-    voiceStatus.textContent = 'IZIN MIKROFON DITOLAK';
-  }
-});
-
-document.getElementById('voice-speak-btn')?.addEventListener('click', () => {
-  const txt = voiceScript?.value?.trim();
-  const lang = document.getElementById('voice-lang')?.value || 'id-ID';
-  if (!txt || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(txt);
-  u.lang = lang;
-  u.rate = Number(voiceRate.value || 1.0);
-  const fine = Number(voicePitch.value || 0) * 0.008;
-  u.pitch = Math.max(0.75, Math.min(1.3, refProfile.pitchRatio + fine));
-  u.onstart = () => (voiceStatus.textContent = `SPEAKING (${lang}) · 85% SAFE`);
-  u.onend = () => (voiceStatus.textContent = 'READY · DELO-SAFE-85');
-  window.speechSynthesis.speak(u);
-  voiceStatus.textContent = `PREVIEW (${lang}) · DELO-SAFE-85`;
-});
-
-document.getElementById('voice-stop-btn')?.addEventListener('click', () => {
-  window.speechSynthesis?.cancel();
-  voiceStatus.textContent = 'STOPPED · DELO-SAFE-85';
-});
-
-document.getElementById('voice-export-btn')?.addEventListener('click', () => {
-  const cfg = {
-    studio: 'DeLo Voice 85% Safe Persona',
-    watermark: 'DELO-SAFE-85',
-    similarityCapPercent: 85,
-    reference: refProfile,
-    language: document.getElementById('voice-lang')?.value || 'id-ID',
-    style: voiceStyle,
-    rate: Number(voiceRate.value),
-    pitchFineTunePct: Number(voicePitch.value),
-    pauseRhythmMs: Number(voicePause.value),
-    script: voiceScript.value,
-  };
-  downloadBlob(new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' }), 'DeLo-Voice85-Persona.json');
-  voiceStatus.textContent = 'CONFIG .JSON EXPORTED';
+  },
 });
 
 // ============================================================================

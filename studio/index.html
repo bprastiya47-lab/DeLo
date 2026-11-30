@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -155,108 +155,139 @@
       </section>
 
       <!-- ==================================================================
-           MODULE 02: VOICE 85% (SAFE VOICE PERSONA STUDIO)
+           MODULE 02: AUDIO PERSONA (TEKS KE SUARA & VERIFIKASI AKURASI)
            ================================================================== -->
       <section class="studio-module" id="panel-voice" data-panel="voice" role="tabpanel" hidden>
         <div class="mod-grid-2">
-          <!-- Left: Reference Analyzer & Script -->
+          <!-- Left: Reference Quality Gate, Script & Normalization -->
           <div class="studio-card">
             <div class="card-head">
               <div>
-                <p class="eyebrow">02 // SAFE VOICE PERSONA (HARD-LOCKED 85%)</p>
-                <h1 class="card-title">Ethical Voice Persona</h1>
+                <p class="eyebrow">02 // AUDIO PERSONA &amp; GERBANG VERIFIKASI ASR</p>
+                <h1 class="card-title">Audio Persona Terukur</h1>
               </div>
               <div class="safety-badge">
                 <span class="safety-dot"></span>
-                <span>DELO-SAFE-85 WATERMARK</span>
+                <span>DELO-SAFE-85 · VERIFIKASI WER=0</span>
               </div>
             </div>
 
             <div class="wb-bar">
               <label class="btn-solid" for="voice-ref-input">
-                DROP REFERENCE AUDIO
+                UNGGAH REFERENSI SUARA
                 <input id="voice-ref-input" type="file" accept="audio/*" hidden />
               </label>
-              <button type="button" class="btn-outline" id="voice-record-btn">RECORD REFERENCE (3–15S)</button>
+              <button type="button" class="btn-outline" id="voice-record-btn">RECORD REFERENCE (5–30S)</button>
             </div>
 
             <div class="ref-telemetry" id="voice-ref-info">
-              Referensi: <strong>Default Studio Anchor (175 Hz)</strong> · Brightness: <strong>48%</strong> · Cap: <strong>85% MAX</strong>
+              Referensi: <strong>Belum diunggah</strong> · Target: bicara bersih 5–30 dtk, SNR ≥ 15 dB, clipping ≤ 0,5%.
             </div>
-
-            <!-- Hard-Locked 85% Safety Gauge -->
-            <div class="safety-gauge">
-              <div class="meter-row">
-                <span class="meter-label">SIMILARITY GUARDRAIL (0.85 × REF + 0.15 × ANCHOR)</span>
-                <span class="meter-db">85% HARD LOCK</span>
-              </div>
-              <div class="gauge-track">
-                <div class="gauge-fill" style="width: 85%"></div>
-                <div class="gauge-lock-zone"></div>
-              </div>
-            </div>
+            <div class="ref-warnings" id="voice-ref-warnings" hidden></div>
 
             <div class="field">
-              <label for="voice-script">SCRIPT EDITOR (<span id="voice-script-stats">0 chars · ~0s</span>)</label>
+              <label for="voice-script">NASKAH TEKS (<span id="voice-script-stats">0 karakter · ~0 dtk</span>)</label>
               <textarea
                 id="voice-script"
                 rows="4"
-                placeholder="Ketik naskah narasi Anda di sini..."
-              >Selamat datang di DeLo Studio. Suara jernih, aman di batas delapan puluh lima persen, dan sepenuhnya lokal di browser Anda.</textarea>
+                placeholder="Ketik naskah bahasa Indonesia (angka, tanggal, Rp, singkatan akan dinormalisasi otomatis)..."
+              >Pada 17 Agustus 1945, harga tiket Rp1,5 juta terasa mustahil. Selamat datang di DeLo Studio dengan target -14 LUFS dan akurasi 85%.</textarea>
+            </div>
+
+            <div class="norm-preview-box">
+              <span class="mini-label">BENTUK LISAN (NORMALISASI SAMA UNTUK TTS &amp; ASR):</span>
+              <p class="norm-preview-text" id="voice-norm-preview"></p>
+            </div>
+
+            <details class="adv-panel">
+              <summary>KAMUS FONETIK KUSTOM (NAMA, MEREK, ISTILAH)</summary>
+              <textarea id="voice-lexicon" rows="4" aria-label="Kamus fonetik kustom" placeholder="Format: Kata = pelafalan (satu per baris)"></textarea>
+            </details>
+
+            <div class="lufs-bar" aria-label="Progres sintesis"><i id="voice-progress-fill"></i></div>
+
+            <div class="wb-actions">
+              <button type="button" class="btn-solid" id="voice-synthesize-btn">SINTESIS &amp; VERIFIKASI</button>
+              <button type="button" class="btn-outline" id="voice-speak-btn">PREVIEW SPEECH</button>
+              <button type="button" class="btn-outline" id="voice-stop-btn">STOP</button>
+              <span class="wb-status" id="voice-status">READY · DELO-SAFE-85</span>
             </div>
 
             <div class="wb-actions">
-              <button type="button" class="btn-solid" id="voice-speak-btn">PREVIEW SPEECH</button>
-              <button type="button" class="btn-outline" id="voice-stop-btn">STOP</button>
-              <button type="button" class="btn-outline" id="voice-export-btn">EXPORT PERSONA .JSON ↓</button>
-              <span class="wb-status" id="voice-status">READY · DELO-SAFE-85</span>
+              <button type="button" class="btn-outline btn-compact" id="voice-export-wav-btn" disabled>EXPORT .WAV (-16 LUFS) ↓</button>
+              <button type="button" class="btn-outline btn-compact" id="voice-export-srt-btn" disabled>EXPORT .SRT ↓</button>
+              <button type="button" class="btn-outline btn-compact" id="voice-export-btn">EXPORT .JSON ↓</button>
+              <button type="button" class="btn-solid btn-compact" id="voice-send-editor-btn" disabled>KIRIM KE VIDEO EDITOR →</button>
             </div>
           </div>
 
-          <!-- Right: Language, Style & Fine Controls -->
+          <!-- Right: Synthesis Adapter & Per-Sentence Verification Gate -->
           <div class="studio-card">
-            <p class="eyebrow">SYNTHESIS PARAMETERS // 10 LANGUAGES</p>
+            <p class="eyebrow">MESIN SINTESIS &amp; GERBANG VERIFIKASI PER KALIMAT</p>
             <div class="dsp-rack">
               <div class="field">
-                <label for="voice-lang">LANGUAGE (10 POPULAR)</label>
-                <select id="voice-lang">
-                  <option value="id-ID" selected>Indonesia (id-ID)</option>
-                  <option value="en-US">English (en-US)</option>
-                  <option value="ja-JP">Japanese (ja-JP)</option>
-                  <option value="ko-KR">Korean (ko-KR)</option>
-                  <option value="zh-CN">Mandarin (zh-CN)</option>
-                  <option value="es-ES">Spanish (es-ES)</option>
-                  <option value="ar-SA">Arabic (ar-SA)</option>
-                  <option value="fr-FR">French (fr-FR)</option>
-                  <option value="de-DE">German (de-DE)</option>
-                  <option value="hi-IN">Hindi (hi-IN)</option>
+                <label for="voice-adapter-select">ADAPTER SINTESIS (DAPAT DIGANTI)</label>
+                <select id="voice-adapter-select">
+                  <option value="local-dsp-preview">Simulasi DSP Lokal (Tanpa Unduh — Uji Pipeline)</option>
+                  <option value="local-onnx">Lokal Browser ONNX (Xenova/mms-tts-ind ~145 MB)</option>
+                  <option value="external-provider">Provider Eksternal (Kunci Sesi Pengguna)</option>
                 </select>
+                <p class="mini-note" id="voice-adapter-note"></p>
               </div>
 
-              <div class="preset-row">
-                <span class="mini-label">STYLE:</span>
-                <button type="button" class="chip-btn is-active" data-voice-style="narrator">Narrator</button>
-                <button type="button" class="chip-btn" data-voice-style="documentary">Documentary</button>
-                <button type="button" class="chip-btn" data-voice-style="conversational">Conversational</button>
-                <button type="button" class="chip-btn" data-voice-style="calm">Calm</button>
+              <div class="provider-box" id="voice-provider-fields" hidden>
+                <div class="field">
+                  <label for="voice-provider-endpoint">ENDPOINT API PROVIDER</label>
+                  <input id="voice-provider-endpoint" type="url" placeholder="https://api.openai.com/v1/audio/speech" />
+                </div>
+                <div class="field">
+                  <label for="voice-provider-key">API KEY (HANYA MEMORI SESI, TIDAK DISIMPAN)</label>
+                  <input id="voice-provider-key" type="password" autocomplete="off" placeholder="sk-..." />
+                </div>
+                <div class="field">
+                  <label for="voice-provider-model">NAMA MODEL</label>
+                  <input id="voice-provider-model" type="text" value="tts-1" />
+                </div>
               </div>
 
-              <div class="dsp-row">
-                <label class="dsp-check">SPEAKING RATE</label>
-                <span class="dsp-readout" id="voice-rate-val">1.00x</span>
-                <input type="range" id="voice-rate" min="0.65" max="1.5" step="0.05" value="1.0" />
-              </div>
+              <details class="adv-panel">
+                <summary>PARAMETER LANJUTAN (BAHASA, GAYA, KECEPATAN, JEDA)</summary>
+                <div class="dsp-rack">
+                  <div class="field">
+                    <label for="voice-lang">BAHASA</label>
+                    <select id="voice-lang">
+                      <option value="id-ID" selected>Indonesia (id-ID)</option>
+                      <option value="en-US">English (en-US)</option>
+                    </select>
+                  </div>
+                  <div class="preset-row">
+                    <span class="mini-label">STYLE:</span>
+                    <button type="button" class="chip-btn is-active" data-voice-style="narrator">Narrator</button>
+                    <button type="button" class="chip-btn" data-voice-style="documentary">Documentary</button>
+                    <button type="button" class="chip-btn" data-voice-style="conversational">Conversational</button>
+                    <button type="button" class="chip-btn" data-voice-style="calm">Calm</button>
+                  </div>
+                  <div class="dsp-row">
+                    <label class="dsp-check" for="voice-rate">SPEAKING RATE</label>
+                    <span class="dsp-readout" id="voice-rate-val">1.00x</span>
+                    <input type="range" id="voice-rate" min="0.65" max="1.5" step="0.05" value="1.0" />
+                  </div>
+                  <div class="dsp-row">
+                    <label class="dsp-check" for="voice-pitch">PITCH FINE-TUNE (85% CLAMPED)</label>
+                    <span class="dsp-readout" id="voice-pitch-val">0%</span>
+                    <input type="range" id="voice-pitch" min="-15" max="15" step="1" value="0" />
+                  </div>
+                  <div class="dsp-row">
+                    <label class="dsp-check" for="voice-pause">JEDA TANDA BACA</label>
+                    <span class="dsp-readout" id="voice-pause-val">220ms</span>
+                    <input type="range" id="voice-pause" min="0" max="600" step="20" value="220" />
+                  </div>
+                </div>
+              </details>
 
-              <div class="dsp-row">
-                <label class="dsp-check">PITCH FINE-TUNE (85% CLAMPED)</label>
-                <span class="dsp-readout" id="voice-pitch-val">0%</span>
-                <input type="range" id="voice-pitch" min="-15" max="15" step="1" value="0" />
-              </div>
-
-              <div class="dsp-row">
-                <label class="dsp-check">PAUSE RHYTHM (BETWEEN SENTENCES)</label>
-                <span class="dsp-readout" id="voice-pause-val">220ms</span>
-                <input type="range" id="voice-pause" min="0" max="600" step="20" value="220" />
+              <div class="verify-summary" id="voice-verify-summary">0 dari 0 kalimat terverifikasi</div>
+              <div class="verify-segment-list" id="voice-segment-list">
+                <span class="chapter-empty">Belum ada segmen disintesis. Tekan "SINTESIS &amp; VERIFIKASI".</span>
               </div>
             </div>
           </div>

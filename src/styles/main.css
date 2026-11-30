@@ -2090,3 +2090,152 @@ html[data-theme='dark'] .theme-toggle .icon-sun { display: block; }
   .studio-viewport { padding-top: 112px; }
   .theme-grid-10 { grid-template-columns: 1fr; }
 }
+
+
+/* ==========================================================================
+   BAGIAN 1 & 2 PRODUCTION STUDIO EXTENSIONS (WARM PORCELAIN / OBSIDIAN)
+   ========================================================================== */
+.ref-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.ref-warn-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #c82333;
+  border-left: 4px solid #c82333;
+  background: rgba(200, 35, 51, 0.08);
+  font-size: 0.78rem;
+}
+.ref-ok-item {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #1e7e34;
+  border-left: 4px solid #1e7e34;
+  background: rgba(30, 126, 52, 0.08);
+  font-size: 0.78rem;
+}
+.norm-preview-box {
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--hairline);
+  background: rgba(128, 128, 128, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.norm-preview-text {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.adv-panel {
+  border: 1px solid var(--hairline);
+  padding: 0.65rem 0.8rem;
+  background: rgba(128, 128, 128, 0.03);
+}
+.adv-panel summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.07em;
+  color: var(--ink-muted);
+  user-select: none;
+}
+.adv-panel[open] summary {
+  margin-bottom: 0.7rem;
+  color: var(--ink);
+}
+.adv-panel textarea {
+  width: 100%;
+  padding: 0.55rem;
+  border: 1px solid var(--hairline);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+.mini-note {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  margin-top: 0.3rem;
+}
+.provider-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border: 1px dashed var(--hairline);
+}
+.verify-summary {
+  padding: 0.65rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  border: 1px solid var(--hairline);
+}
+.verify-summary.is-pass {
+  border-color: #1e7e34;
+  background: rgba(30, 126, 52, 0.1);
+}
+.verify-summary.is-fail {
+  border-color: #c82333;
+  background: rgba(200, 35, 51, 0.1);
+}
+.verify-segment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.seg-verify-row {
+  padding: 0.75rem;
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.seg-verify-row.is-pass { border-left: 3px solid #1e7e34; }
+.seg-verify-row.is-fail { border-left: 3px solid #c82333; }
+.seg-verify-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.seg-badge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  letter-spacing: 0.08em;
+}
+.seg-badge.is-pass { background: #1e7e34; color: #ffffff; }
+.seg-badge.is-fail { background: #c82333; color: #ffffff; }
+.seg-meta {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+}
+.seg-text { font-size: 0.86rem; font-weight: 600; }
+.seg-spoken { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted); }
+.seg-diff {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #c82333;
+}
+html[data-theme='dark'] .seg-diff { color: #ff7b86; }
+.seg-diff code {
+  padding: 0.1rem 0.35rem;
+  background: rgba(200, 35, 51, 0.12);
+  margin-right: 0.3rem;
+}
+.seg-actions {
+  display: flex;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+}
