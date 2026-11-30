@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeLo Studio — Pro Local Audio &amp; Video Workbench</title>
+    <meta
+      name="description"
+      content="DeLo Studio Pro Workbench — Local Voice Clean (-14 LUFS), 85% Safe Voice Persona, and Dual-Mode Auto & Manual Video Editor."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="page-studio-app">
+    <div class="page-curtain" id="page-curtain" aria-hidden="true"></div>
+
+    <!-- Slim Fixed Pro Studio Top Bar -->
+    <header class="studio-bar" id="studio-bar">
+      <div class="studio-bar-left">
+        <a href="/" class="btn-outline btn-compact" data-route="/">← BACK TO LANDING</a>
+        <div class="studio-brand">
+          <svg width="26" height="18" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+            <path d="M2 3H11.5C16.7 3 20 6.5 20 12C20 17.5 16.7 21 11.5 21H2V3ZM6.5 7V17H11.2C13.9 17 15.4 15.1 15.4 12C15.4 8.9 13.9 7 11.2 7H6.5Z" fill="currentColor"/>
+            <rect x="23" y="3" width="4.2" height="18" fill="currentColor"/>
+            <rect x="23" y="16.8" width="11" height="4.2" fill="var(--accent)"/>
+          </svg>
+          <span>DELO STUDIO</span>
+        </div>
+      </div>
+
+      <nav class="studio-mode-nav" role="tablist" aria-label="Studio Modules">
+        <button type="button" class="mode-tab is-active" role="tab" aria-selected="true" id="tab-clean" data-tab="clean">
+          <span>01</span> VOICE CLEAN
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-voice" data-tab="voice">
+          <span>02</span> VOICE 85%
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" id="tab-editor" data-tab="editor">
+          <span>03</span> VIDEO EDITOR
+        </button>
+      </nav>
+
+      <div class="studio-bar-right">
+        <span class="studio-local-pill">LOCAL · 0 API</span>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle Light/Dark theme">
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Full-Viewport Pro App Shell -->
+    <main class="studio-viewport">
+      <!-- ==================================================================
+           MODULE 01: VOICE CLEAN (LOCAL ZERO-UPLOAD AUDIO STUDIO)
+           ================================================================== -->
+      <section class="studio-module is-active" id="panel-clean" data-panel="clean" role="tabpanel">
+        <div class="mod-grid-2">
+          <!-- Left: Input, Interactive Waveform & Playback -->
+          <div class="studio-card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">01 // VOICE CLEAN &amp; MASTERING DSP</p>
+                <h1 class="card-title">Local Audio Studio</h1>
+              </div>
+              <span class="wb-status" id="clean-status">READY · 48KHZ DSP</span>
+            </div>
+
+            <div class="wb-bar">
+              <label class="btn-solid" for="clean-file-input">
+                DROP / PILIH AUDIO
+                <input id="clean-file-input" type="file" accept="audio/*,video/*" hidden />
+              </label>
+              <button type="button" class="btn-outline" id="clean-record-btn">RECORD MIC</button>
+              <button type="button" class="btn-outline" id="clean-demo-btn">LOAD DEMO AUDIO</button>
+            </div>
+
+            <div class="waveform-box">
+              <canvas id="waveform-canvas" width="900" height="160"></canvas>
+              <div class="meter-row">
+                <span class="meter-label" id="clean-filename">Belum ada audio dimuat (klik waveform untuk seek)</span>
+                <span class="meter-db" id="clean-db">-∞ dB · -14.0 LUFS TARGET</span>
+              </div>
+              <div class="lufs-bar"><i id="clean-meter-fill"></i></div>
+            </div>
+
+            <!-- Presets -->
+            <div class="preset-row">
+              <span class="mini-label">PRESETS:</span>
+              <button type="button" class="chip-btn is-active" data-audio-preset="podcast">Podcast Warm</button>
+              <button type="button" class="chip-btn" data-audio-preset="youtube">YouTube Crisp</button>
+              <button type="button" class="chip-btn" data-audio-preset="rescue">Raw Mic Rescue</button>
+              <button type="button" class="chip-btn" data-audio-preset="broadcast">Broadcast Radio</button>
+            </div>
+
+            <div class="wb-actions">
+              <button type="button" class="btn-solid" id="clean-play-btn" disabled>PLAY</button>
+              <button type="button" class="btn-outline is-active" id="clean-ab-btn" disabled>MODE: DELO STUDIO</button>
+              <button type="button" class="btn-outline" id="clean-export-btn" disabled>EXPORT .WAV (16-BIT) ↓</button>
+            </div>
+          </div>
+
+          <!-- Right: Parameterized DSP Rack -->
+          <div class="studio-card">
+            <p class="eyebrow">DSP RACK // REAL-TIME WEB AUDIO CHAIN</p>
+            <div class="dsp-rack">
+              <div class="dsp-row">
+                <label class="dsp-check"><input type="checkbox" id="opt-rumble" checked /> HIGH-PASS RUMBLE CUT</label>
+                <span class="dsp-readout" id="val-hp">85 Hz</span>
+                <input type="range" id="rng-hp" min="60" max="150" step="5" value="85" />
+              </div>
+
+              <div class="dsp-row">
+                <label class="dsp-check"><input type="checkbox" id="opt-denoise" checked /> DE-NOISE GATE THRESHOLD</label>
+                <span class="dsp-readout" id="val-gate">-36 dB</span>
+                <input type="range" id="rng-gate" min="-50" max="-20" step="1" value="-36" />
+              </div>
+
+              <div class="dsp-row">
+                <label class="dsp-check"><input type="checkbox" id="opt-presence" checked /> VOCAL PRESENCE EQ (3.2KHZ)</label>
+                <span class="dsp-readout" id="val-pres">+3.2 dB</span>
+                <input type="range" id="rng-pres" min="0" max="6" step="0.2" value="3.2" />
+              </div>
+
+              <div class="dsp-row">
+                <label class="dsp-check"><input type="checkbox" id="opt-deess" checked /> DE-ESSER (7.4KHZ)</label>
+                <span class="dsp-readout" id="val-deess">-3.8 dB</span>
+                <input type="range" id="rng-deess" min="-8" max="0" step="0.2" value="-3.8" />
+              </div>
+
+              <div class="dsp-row">
+                <label class="dsp-check">WARMTH / LOW-MID BODY (220HZ)</label>
+                <span class="dsp-readout" id="val-warmth">+1.8 dB</span>
+                <input type="range" id="rng-warmth" min="0" max="5" step="0.2" value="1.8" />
+              </div>
+
+              <label class="dsp-toggle">
+                <input type="checkbox" id="opt-loudness" checked />
+                <span class="dsp-k">BROADCAST -14 LUFS COMPRESSOR &amp; LIMITER</span>
+                <span class="dsp-v">Soft-knee compression + -1.0 dBFS peak lock untuk YouTube/TikTok</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 02: VOICE 85% (SAFE VOICE PERSONA STUDIO)
+           ================================================================== -->
+      <section class="studio-module" id="panel-voice" data-panel="voice" role="tabpanel" hidden>
+        <div class="mod-grid-2">
+          <!-- Left: Reference Analyzer & Script -->
+          <div class="studio-card">
+            <div class="card-head">
+              <div>
+                <p class="eyebrow">02 // SAFE VOICE PERSONA (HARD-LOCKED 85%)</p>
+                <h1 class="card-title">Ethical Voice Persona</h1>
+              </div>
+              <div class="safety-badge">
+                <span class="safety-dot"></span>
+                <span>DELO-SAFE-85 WATERMARK</span>
+              </div>
+            </div>
+
+            <div class="wb-bar">
+              <label class="btn-solid" for="voice-ref-input">
+                DROP REFERENCE AUDIO
+                <input id="voice-ref-input" type="file" accept="audio/*" hidden />
+              </label>
+              <button type="button" class="btn-outline" id="voice-record-btn">RECORD REFERENCE (3–15S)</button>
+            </div>
+
+            <div class="ref-telemetry" id="voice-ref-info">
+              Referensi: <strong>Default Studio Anchor (175 Hz)</strong> · Brightness: <strong>48%</strong> · Cap: <strong>85% MAX</strong>
+            </div>
+
+            <!-- Hard-Locked 85% Safety Gauge -->
+            <div class="safety-gauge">
+              <div class="meter-row">
+                <span class="meter-label">SIMILARITY GUARDRAIL (0.85 × REF + 0.15 × ANCHOR)</span>
+                <span class="meter-db">85% HARD LOCK</span>
+              </div>
+              <div class="gauge-track">
+                <div class="gauge-fill" style="width: 85%"></div>
+                <div class="gauge-lock-zone"></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="voice-script">SCRIPT EDITOR (<span id="voice-script-stats">0 chars · ~0s</span>)</label>
+              <textarea
+                id="voice-script"
+                rows="4"
+                placeholder="Ketik naskah narasi Anda di sini..."
+              >Selamat datang di DeLo Studio. Suara jernih, aman di batas delapan puluh lima persen, dan sepenuhnya lokal di browser Anda.</textarea>
+            </div>
+
+            <div class="wb-actions">
+              <button type="button" class="btn-solid" id="voice-speak-btn">PREVIEW SPEECH</button>
+              <button type="button" class="btn-outline" id="voice-stop-btn">STOP</button>
+              <button type="button" class="btn-outline" id="voice-export-btn">EXPORT PERSONA .JSON ↓</button>
+              <span class="wb-status" id="voice-status">READY · DELO-SAFE-85</span>
+            </div>
+          </div>
+
+          <!-- Right: Language, Style & Fine Controls -->
+          <div class="studio-card">
+            <p class="eyebrow">SYNTHESIS PARAMETERS // 10 LANGUAGES</p>
+            <div class="dsp-rack">
+              <div class="field">
+                <label for="voice-lang">LANGUAGE (10 POPULAR)</label>
+                <select id="voice-lang">
+                  <option value="id-ID" selected>Indonesia (id-ID)</option>
+                  <option value="en-US">English (en-US)</option>
+                  <option value="ja-JP">Japanese (ja-JP)</option>
+                  <option value="ko-KR">Korean (ko-KR)</option>
+                  <option value="zh-CN">Mandarin (zh-CN)</option>
+                  <option value="es-ES">Spanish (es-ES)</option>
+                  <option value="ar-SA">Arabic (ar-SA)</option>
+                  <option value="fr-FR">French (fr-FR)</option>
+                  <option value="de-DE">German (de-DE)</option>
+                  <option value="hi-IN">Hindi (hi-IN)</option>
+                </select>
+              </div>
+
+              <div class="preset-row">
+                <span class="mini-label">STYLE:</span>
+                <button type="button" class="chip-btn is-active" data-voice-style="narrator">Narrator</button>
+                <button type="button" class="chip-btn" data-voice-style="documentary">Documentary</button>
+                <button type="button" class="chip-btn" data-voice-style="conversational">Conversational</button>
+                <button type="button" class="chip-btn" data-voice-style="calm">Calm</button>
+              </div>
+
+              <div class="dsp-row">
+                <label class="dsp-check">SPEAKING RATE</label>
+                <span class="dsp-readout" id="voice-rate-val">1.00x</span>
+                <input type="range" id="voice-rate" min="0.65" max="1.5" step="0.05" value="1.0" />
+              </div>
+
+              <div class="dsp-row">
+                <label class="dsp-check">PITCH FINE-TUNE (85% CLAMPED)</label>
+                <span class="dsp-readout" id="voice-pitch-val">0%</span>
+                <input type="range" id="voice-pitch" min="-15" max="15" step="1" value="0" />
+              </div>
+
+              <div class="dsp-row">
+                <label class="dsp-check">PAUSE RHYTHM (BETWEEN SENTENCES)</label>
+                <span class="dsp-readout" id="voice-pause-val">220ms</span>
+                <input type="range" id="voice-pause" min="0" max="600" step="20" value="220" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MODULE 03: VIDEO EDITOR (AUTO-EDIT + FULL MANUAL TIMELINE EDITOR)
+           ================================================================== -->
+      <section class="studio-module" id="panel-editor" data-panel="editor" role="tabpanel" hidden>
+        <div class="editor-shell">
+          <!-- Top: Monitor + Right Inspector -->
+          <div class="editor-top-grid">
+            <!-- Monitor & Transport -->
+            <div class="studio-card editor-monitor-card">
+              <div class="wb-bar">
+                <label class="btn-solid btn-compact" for="video-file-input">
+                  DROP VIDEO
+                  <input id="video-file-input" type="file" accept="video/*" hidden />
+                </label>
+                <button type="button" class="btn-outline btn-compact" id="video-demo-btn">LOAD DEMO VIDEO</button>
+                <button type="button" class="btn-outline btn-compact" id="auto-cut-btn" disabled>AUTO-CUT DEAD AIR</button>
+
+                <div class="aspect-pills" role="group" aria-label="Aspect Ratio">
+                  <button type="button" class="aspect-btn is-active" data-aspect="16:9">16:9</button>
+                  <button type="button" class="aspect-btn" data-aspect="9:16">9:16</button>
+                  <button type="button" class="aspect-btn" data-aspect="1:1">1:1</button>
+                  <button type="button" class="aspect-btn" data-aspect="4:5">4:5</button>
+                </div>
+              </div>
+
+              <div class="video-stage editor-canvas-stage" id="video-stage" data-aspect="16:9">
+                <video id="autocut-video" class="sr-video" preload="auto" playsinline crossorigin="anonymous"></video>
+                <canvas id="editor-compositor" width="960" height="540"></canvas>
+                <div class="video-placeholder" id="video-placeholder">
+                  <span>DROP .MP4 / .WEBM VIDEO ATAU KLIK "LOAD DEMO VIDEO"</span>
+                </div>
+              </div>
+
+              <div class="transport-bar">
+                <button type="button" class="btn-solid btn-compact" id="ed-play-btn" disabled>SMART PLAY</button>
+                <span class="timecode-readout" id="ed-timecode">00:00:00:00 / 00:00:00:00</span>
+                <div class="transport-exports">
+                  <button type="button" class="btn-outline btn-compact" id="ed-export-webm" disabled>EXPORT .WEBM ↓</button>
+                  <button type="button" class="btn-outline btn-compact" id="ed-export-edl" disabled>.EDL ↓</button>
+                  <button type="button" class="btn-outline btn-compact" id="ed-export-json" disabled>.JSON ↓</button>
+                </div>
+              </div>
+              <p class="editor-status-line" id="ed-status">Muat video atau klik LOAD DEMO VIDEO untuk memulai editing lokal.</p>
+            </div>
+
+            <!-- Right Inspector (Tabs: Themes / Grade / Text / Audio) -->
+            <div class="studio-card editor-inspector">
+              <nav class="insp-tabs" role="tablist">
+                <button type="button" class="insp-tab is-active" data-insp="themes">10 THEMES</button>
+                <button type="button" class="insp-tab" data-insp="grade">COLOR &amp; FILM</button>
+                <button type="button" class="insp-tab" data-insp="overlays">TEXT / CH</button>
+                <button type="button" class="insp-tab" data-insp="audio">AUDIO &amp; AUTO</button>
+              </nav>
+
+              <!-- Inspector 1: 10 Anti-Slop Themes -->
+              <div class="insp-pane is-active" data-insp-pane="themes">
+                <div class="theme-grid-10" id="theme-grid-10"></div>
+              </div>
+
+              <!-- Inspector 2: Manual Color & Film Grade -->
+              <div class="insp-pane" data-insp-pane="grade" hidden>
+                <div class="grade-list">
+                  <div class="dsp-row"><label class="dsp-check">EXPOSURE</label><span class="dsp-readout" id="g-exp-v">100%</span><input type="range" id="g-exp" min="60" max="140" value="100" /></div>
+                  <div class="dsp-row"><label class="dsp-check">CONTRAST</label><span class="dsp-readout" id="g-con-v">110%</span><input type="range" id="g-con" min="60" max="160" value="110" /></div>
+                  <div class="dsp-row"><label class="dsp-check">SATURATION</label><span class="dsp-readout" id="g-sat-v">96%</span><input type="range" id="g-sat" min="0" max="180" value="96" /></div>
+                  <div class="dsp-row"><label class="dsp-check">TEMPERATURE</label><span class="dsp-readout" id="g-tmp-v">0</span><input type="range" id="g-tmp" min="-30" max="30" value="0" /></div>
+                  <div class="dsp-row"><label class="dsp-check">FILM GRAIN</label><span class="dsp-readout" id="g-grn-v">10%</span><input type="range" id="g-grn" min="0" max="100" value="10" /></div>
+                  <div class="dsp-row"><label class="dsp-check">HALATION BLOOM</label><span class="dsp-readout" id="g-hal-v">0%</span><input type="range" id="g-hal" min="0" max="100" value="0" /></div>
+                  <div class="dsp-row"><label class="dsp-check">VIGNETTE</label><span class="dsp-readout" id="g-vig-v">38%</span><input type="range" id="g-vig" min="0" max="100" value="38" /></div>
+                  <div class="dsp-row"><label class="dsp-check">ZOOM / FRAMING</label><span class="dsp-readout" id="g-zom-v">1.00x</span><input type="range" id="g-zom" min="1" max="1.5" step="0.02" value="1" /></div>
+                </div>
+              </div>
+
+              <!-- Inspector 3: Manual Text & Chapter Overlays -->
+              <div class="insp-pane" data-insp-pane="overlays" hidden>
+                <div class="wb-bar">
+                  <button type="button" class="btn-solid btn-compact" id="add-overlay-btn">+ ADD TEXT OVERLAY</button>
+                </div>
+                <div class="overlay-list" id="overlay-list">
+                  <span class="chapter-empty">Overlay teks &amp; chapter otomatis muncul setelah video dimuat.</span>
+                </div>
+              </div>
+
+              <!-- Inspector 4: Audio Mixer & Auto-Edit Pipeline -->
+              <div class="insp-pane" data-insp-pane="audio" hidden>
+                <div class="grade-list">
+                  <label class="dsp-toggle">
+                    <input type="checkbox" id="ed-audio-polish" checked />
+                    <span class="dsp-k">AUTO -14 LUFS + DE-NOISE</span>
+                    <span class="dsp-v">Terapkan DSP DeLo ke audio video</span>
+                  </label>
+                  <div class="dsp-row"><label class="dsp-check">VIDEO VOLUME</label><span class="dsp-readout" id="mix-vid-v">100%</span><input type="range" id="mix-vid" min="0" max="150" value="100" /></div>
+                  <div class="dsp-row"><label class="dsp-check">SILENCE THRESHOLD</label><span class="dsp-readout" id="ed-thresh-v">-33 dB</span><input type="range" id="ed-thresh" min="-45" max="-22" value="-33" /></div>
+                  <div class="dsp-row"><label class="dsp-check">BREATHING PAD</label><span class="dsp-readout" id="ed-pad-v">180ms</span><input type="range" id="ed-pad" min="60" max="320" step="20" value="180" /></div>
+                  <div class="dsp-row"><label class="dsp-check">J-CUT / L-CUT OVERLAP</label><span class="dsp-readout" id="ed-jl-v">120ms</span><input type="range" id="ed-jl" min="0" max="300" step="15" value="120" /></div>
+
+                  <div class="bgm-box">
+                    <label class="btn-outline btn-compact" for="bgm-file-input">
+                      DROP BGM AUDIO (OPSIONAL)
+                      <input id="bgm-file-input" type="file" accept="audio/*" hidden />
+                    </label>
+                    <span class="mini-label" id="bgm-filename">Belum ada BGM</span>
+                    <div class="dsp-row"><label class="dsp-check">BGM VOLUME</label><span class="dsp-readout" id="mix-bgm-v">25%</span><input type="range" id="mix-bgm" min="0" max="100" value="25" /></div>
+                    <label class="dsp-check"><input type="checkbox" id="mix-duck" checked /> AUTO-DUCKING SAAT BICARA</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom: Multi-Track Manual Timeline Editor -->
+          <div class="studio-card timeline-dock">
+            <div class="timeline-toolbar">
+              <div class="tl-tools-left">
+                <button type="button" class="btn-outline btn-compact" id="tl-split-btn" disabled>SPLIT (S)</button>
+                <button type="button" class="btn-outline btn-compact" id="tl-trim-in-btn" disabled>TRIM IN +0.1S</button>
+                <button type="button" class="btn-outline btn-compact" id="tl-trim-out-btn" disabled>TRIM OUT -0.1S</button>
+                <button type="button" class="btn-outline btn-compact" id="tl-del-btn" disabled>DELETE / RESTORE (DEL)</button>
+                <button type="button" class="btn-outline btn-compact" id="tl-undo-btn" disabled>UNDO (CTRL+Z)</button>
+              </div>
+              <div class="tl-tools-right">
+                <label class="tl-inline-field">SPEED
+                  <select id="tl-speed-select" disabled>
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1" selected>1.0x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2.0x</option>
+                  </select>
+                </label>
+                <label class="tl-inline-field">ZOOM
+                  <input type="range" id="tl-zoom" min="1" max="4" step="0.25" value="1" />
+                </label>
+              </div>
+            </div>
+
+            <div class="multitrack-scroll" id="multitrack-scroll">
+              <canvas id="multitrack-canvas" width="1100" height="148"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/studioApp.js"></script>
+  </body>
+</html>

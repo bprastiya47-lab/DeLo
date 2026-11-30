@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DeLo — Precision Audio &amp; Anti-Slop Cinema Studio</title>
+    <meta
+      name="description"
+      content="DeLo Studio — Local-first Voice Clean (-14 LUFS), 85% Safe Voice Persona, and Auto & Manual Anti-Slop Video Editor."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="page-exhibition">
+    <!-- ====================================================================
+         0. CINEMATIC FINE-ART PRELOADER INTRO (4.0s HTML5 CANVAS)
+         ==================================================================== -->
+    <div class="intro-preloader" id="intro-preloader" aria-label="DeLo Studio Intro">
+      <canvas id="intro-canvas"></canvas>
+      <button type="button" class="intro-skip-float" id="intro-skip">SKIP INTRO →</button>
+    </div>
+
+    <!-- Silky Page Curtain Transition (Route / <-> /studio) -->
+    <div class="page-curtain" id="page-curtain" aria-hidden="true"></div>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+    <!-- Serene Diffused Gallery Aura (Pure Warm Porcelain / Deep Obsidian) -->
+    <div class="serene-aura" aria-hidden="true"></div>
+
+    <!-- Crisp 3D Topographic Silk Ribbons Canvas -->
+    <canvas id="silk-canvas" aria-hidden="true"></canvas>
+
+    <!-- 12-Column Ultra-Thin Architectural Grid Hairlines -->
+    <div class="swiss-grid-lines" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <!-- Flawless Minimalist Top Bar -->
+    <header class="topbar" id="topbar">
+      <a href="#exhibition" class="brand-mark magnetic" aria-label="DeLo Home">
+        <svg width="36" height="24" viewBox="0 0 36 24" fill="none" aria-hidden="true">
+          <path d="M2 3H11.5C16.7 3 20 6.5 20 12C20 17.5 16.7 21 11.5 21H2V3ZM6.5 7V17H11.2C13.9 17 15.4 15.1 15.4 12C15.4 8.9 13.9 7 11.2 7H6.5Z" fill="currentColor"/>
+          <rect x="23" y="3" width="4.2" height="18" fill="currentColor"/>
+          <rect x="23" y="16.8" width="11" height="4.2" fill="var(--accent)"/>
+        </svg>
+        <span class="brand-text">DeLo</span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-trigger magnetic"
+        id="menu-trigger"
+        aria-label="Open DeLo navigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+      </button>
+
+      <div class="topbar-right">
+        <a href="/studio/" class="btn-solid btn-compact topbar-cta magnetic" data-route="/studio/">ENTER STUDIO →</a>
+        <span class="live-clock" id="live-clock">--:-- WIB</span>
+        <button
+          type="button"
+          class="theme-toggle magnetic"
+          id="theme-toggle"
+          aria-label="Toggle Light/Dark theme"
+        >
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Full-Screen Swiss Index Overlay -->
+    <nav class="index-overlay" id="index-overlay" aria-hidden="true">
+      <div class="index-inner">
+        <p class="eyebrow">DELO // EXHIBITION INDEX</p>
+        <ul class="index-list">
+          <li><a href="#exhibition" class="index-link magnetic" data-jump-chapter="0"><span>00</span> DeLo Studio</a></li>
+          <li><a href="#exhibition" class="index-link magnetic" data-jump-chapter="1"><span>01</span> Voice Clean &amp; -14 LUFS</a></li>
+          <li><a href="#exhibition" class="index-link magnetic" data-jump-chapter="2"><span>02</span> Voice 85% Safe Persona</a></li>
+          <li><a href="#exhibition" class="index-link magnetic" data-jump-chapter="3"><span>03</span> Auto &amp; Manual Video Editor</a></li>
+          <li><a href="/studio/" class="index-link magnetic" data-route="/studio/"><span>→</span> Launch Pro Workbench</a></li>
+        </ul>
+        <div class="index-footer">
+          <span>100% LOCAL-FIRST · ZERO UPLOAD · ZERO API</span>
+          <span>DELO STUDIO · 2026</span>
+        </div>
+      </div>
+    </nav>
+
+    <main id="smooth-content">
+      <!-- ====================================================================
+           PINNED SERENE PORCELAIN EXHIBITION (CHAPTERS 00 -> 01 -> 02 -> 03)
+           ==================================================================== -->
+      <section class="exhibition-pin" id="exhibition">
+        <div class="exhibition-inner">
+          <div class="exhibition-chapters">
+            <!-- CHAPTER 00 // HERO -->
+            <article class="ex-chapter is-active" data-ex="0">
+              <div class="ex-hero-top">
+                <p class="eyebrow">DELO // LOCAL-FIRST AUDIO &amp; CINEMA STUDIO</p>
+                <h1 class="ex-display">
+                  <span>DeLo</span>
+                  <em class="serif-em">Studio.</em>
+                </h1>
+              </div>
+
+              <div class="ex-hero-bottom">
+                <div class="scroll-cue">
+                  <svg width="16" height="36" viewBox="0 0 16 36" fill="none" aria-hidden="true">
+                    <path d="M8 0V34M8 34L2 28M8 34L14 28" stroke="currentColor" stroke-width="1.2"/>
+                  </svg>
+                  <span>Keep<br/>scrolling</span>
+                </div>
+
+                <div class="ex-hero-cta">
+                  <p class="ex-lead">
+                    Precision voice cleanup, ethical 85% voice persona, and anti-slop cinema editing —
+                    crafted 100% locally in your browser.
+                  </p>
+                  <a href="/studio/" class="btn-solid magnetic" data-route="/studio/">ENTER STUDIO →</a>
+                </div>
+              </div>
+            </article>
+
+            <!-- CHAPTER 01 // VOICE CLEAN -->
+            <article class="ex-chapter" data-ex="1">
+              <div class="ex-story">
+                <p class="eyebrow">01 // VOICE CLEAN &amp; BROADCAST DSP</p>
+                <h2 class="ex-headline">Silence the room.<br/>Keep the <em class="serif-em">soul.</em></h2>
+                <p class="ex-body">
+                  Every phone recording carries fan hum, room hiss, and uneven gain. DeLo runs a
+                  zero-upload Web Audio mastering chain directly on your device — locking vocals to
+                  broadcast <strong>-14 LUFS</strong> with instant A/B auditioning and 16-bit PCM export.
+                </p>
+                <div class="ex-meta-row">
+                  <span>60–150HZ HIGH-PASS</span>
+                  <span>DE-NOISE GATE</span>
+                  <span>VOCAL EQ &amp; DE-ESS</span>
+                  <span>-14 LUFS LOCK</span>
+                </div>
+                <a href="/studio/#clean" class="link-underline magnetic" data-route="/studio/#clean">OPEN VOICE CLEAN IN STUDIO →</a>
+              </div>
+            </article>
+
+            <!-- CHAPTER 02 // VOICE 85% -->
+            <article class="ex-chapter" data-ex="2">
+              <div class="ex-story">
+                <p class="eyebrow">02 // ETHICAL VOICE 85% PERSONA</p>
+                <h2 class="ex-headline">Your cadence.<br/>Never a <em class="serif-em">deepfake.</em></h2>
+                <p class="ex-body">
+                  Analyze pitch and tonal brightness from a 3–15 second reference clip, then narrate
+                  across <strong>10 global languages</strong>. Similarity is hard-capped at
+                  <strong>85%</strong> — blended with a neutral studio anchor and stamped with a
+                  permanent <strong>DELO-SAFE-85</strong> watermark.
+                </p>
+                <div class="ex-meta-row">
+                  <span>85% HARD SAFETY CAP</span>
+                  <span>10 LANGUAGES</span>
+                  <span>WATERMARK EMBEDDED</span>
+                </div>
+                <a href="/studio/#voice" class="link-underline magnetic" data-route="/studio/#voice">OPEN VOICE 85% IN STUDIO →</a>
+              </div>
+            </article>
+
+            <!-- CHAPTER 03 // AUTO & MANUAL VIDEO EDITOR -->
+            <article class="ex-chapter" data-ex="3">
+              <div class="ex-story">
+                <p class="eyebrow">03 // AUTO &amp; MANUAL VIDEO EDITOR</p>
+                <h2 class="ex-headline">Cut the dead air.<br/>Craft the <em class="serif-em">frame.</em></h2>
+                <p class="ex-body">
+                  Built for both <strong>9:16 Shorts</strong> and <strong>16:9 Long-Form</strong>.
+                  Run 1-click Human-Breathing Cuts with J/L-Cut audio overlap, or take full manual
+                  control: split clips, grade 16mm grain &amp; halation across <strong>10 anti-slop cinema themes</strong>,
+                  and export real <strong>.WEBM</strong> or <strong>CMX 3600 .EDL</strong>.
+                </p>
+                <div class="ex-meta-row">
+                  <span>10 ANTI-SLOP THEMES</span>
+                  <span>MULTI-TRACK TIMELINE</span>
+                  <span>.WEBM &amp; .EDL EXPORT</span>
+                </div>
+                <a href="/studio/#editor" class="link-underline magnetic" data-route="/studio/#editor">OPEN VIDEO EDITOR IN STUDIO →</a>
+              </div>
+            </article>
+          </div>
+
+          <!-- Vertical Exhibition Rail (00 / 01 / 02 / 03) -->
+          <nav class="ex-rail" aria-label="Exhibition chapters">
+            <button type="button" class="rail-step is-active" data-rail="0">00</button>
+            <button type="button" class="rail-step" data-rail="1">01</button>
+            <button type="button" class="rail-step" data-rail="2">02</button>
+            <button type="button" class="rail-step" data-rail="3">03</button>
+            <span class="rail-track"><i id="rail-fill"></i></span>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           FINAL CURTAIN CTA -> LAUNCH /studio
+           ==================================================================== -->
+      <section class="curtain-cta" id="launch">
+        <div class="curtain-cta-inner">
+          <p class="eyebrow">ZERO UPLOAD · ZERO API · 100% LOCAL BROWSER</p>
+          <h2 class="curtain-title">Precision without <em class="serif-em">noise.</em></h2>
+          <p class="curtain-sub">
+            Masuk ke ruang kerja profesional DeLo Studio — tempat terpisah yang bersih dan fokus
+            untuk membersihkan audio, membentuk persona suara 85%, dan mengedit video.
+          </p>
+          <a href="/studio/" class="btn-solid btn-large magnetic" data-route="/studio/">LAUNCH DELO STUDIO →</a>
+        </div>
+
+        <footer class="ex-footer">
+          <span>© 2026 DELO STUDIO · FINE-ART LOCAL WORKBENCH</span>
+          <div class="ex-footer-actions">
+            <button type="button" class="link-underline magnetic" id="replay-intro-btn">REPLAY INTRO ↻</button>
+            <a href="#exhibition" class="link-underline magnetic" data-jump-chapter="0">BACK TO TOP ↑</a>
+          </div>
+        </footer>
+      </section>
+    </main>
+
+    <script type="module" src="/src/landing.js"></script>
+  </body>
+</html>
